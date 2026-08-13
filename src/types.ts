@@ -12,6 +12,15 @@ export interface MarkdownOptions {
    * @default false
    */
   toc?: boolean;
+  /**
+   * `true` の場合、フェンス付きコードブロック・インラインコードスパンの外側にある
+   * 生の HTML タグをエスケープせずそのまま出力する（行頭が HTML タグの行は
+   * 独立した HTML ブロックとして扱われる）。
+   * 信頼できない入力（ユーザー投稿など）を渡す場合は XSS のリスクがあるため
+   * 有効にしないこと。
+   * @default false
+   */
+  allowHtml?: boolean;
 }
 
 /** 目次（TOC）の 1 項目を表す。 */
