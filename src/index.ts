@@ -19,7 +19,8 @@ export const DEFAULT_CLASS_PREFIX = 'mm-mkdn-';
  */
 export function render(markdown: string, options: MarkdownOptions = {}): RenderResult {
   const prefix = options.classPrefix ?? DEFAULT_CLASS_PREFIX;
-  const { html, toc } = parseBlocks(markdown ?? '', prefix);
+  const allowHtml = options.allowHtml ?? false;
+  const { html, toc } = parseBlocks(markdown ?? '', prefix, allowHtml);
   return { html, toc, tocHtml: renderToc(toc, prefix) };
 }
 
@@ -28,6 +29,7 @@ export function render(markdown: string, options: MarkdownOptions = {}): RenderR
  *
  * @param markdown - 解析対象のマークダウン文字列。
  * @param options - 変換オプション。`toc` を `true` にすると先頭に目次を付与する。
+ *   `allowHtml` を `true` にすると生の HTML タグをエスケープせず出力する。
  * @returns HTML 文字列。
  *
  * @example

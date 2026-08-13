@@ -31,12 +31,14 @@ function splitCodeSpans(text: string): InlineSegment[] {
 
 /**
  * コードスパン以外のテキストに、画像・リンク・強調などのインライン記法を適用する。
- * 先に HTML エスケープしてから記法を変換する。
+ * `allowHtml` が false（既定）の場合は、先に HTML エスケープしてから記法を変換する。
+ * `allowHtml` が true の場合は生の HTML タグをエスケープせずそのまま残す。
  */
-function renderInlineText(text: string, prefix: string): string {
-  return escapeHtml(text)
+function renderInlineText(text: string, prefix: string, allowHtml: boolean): string {
+  return (allowHtml ? text : escapeHtml(text))
     .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, `<img class="${prefix}img" src="$2" alt="$1" />`)
     .replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, `<a class="${prefix}a" href="$2">$1</a>`)
+    .replace(/~~([^~]+)~~/g, `<del class="${prefix}del">$1</del>`)
     .replace(/\*\*([^*]+)\*\*/g, `<strong class="${prefix}strong">$1</strong>`)
     .replace(/__([^_]+)__/g, `<strong class="${prefix}strong">$1</strong>`)
     .replace(/\*([^*]+)\*/g, `<em class="${prefix}em">$1</em>`)
@@ -45,17 +47,19 @@ function renderInlineText(text: string, prefix: string): string {
 
 /**
  * インライン記法を含むテキストを HTML に変換する。
+ * コードスパン（`` `code` ``）の中身は `allowHtml` の値に関わらず常にエスケープされる。
  *
  * @param text - 変換対象のテキスト。
  * @param prefix - 生成するタグのクラスプレフィックス。
+ * @param allowHtml - true の場合、コードスパン以外に含まれる生の HTML タグをエスケープせず出力する。
  * @returns 変換後の HTML 文字列。
  */
-export function renderInline(text: string, prefix: string): string {
+export function renderInline(text: string, prefix: string, allowHtml = false): string {
   return splitCodeSpans(text)
     .map((segment) =>
       segment.code
         ? `<code class="${prefix}code-inline">${escapeHtml(segment.text)}</code>`
-        : renderInlineText(segment.text, prefix),
+        : renderInlineText(segment.text, prefix, allowHtml),
     )
     .join('');
 }
