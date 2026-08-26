@@ -41,6 +41,9 @@ coverage/
 .DS_Store
 Thumbs.db
 
+# npm pack output
+*.tgz
+
 # Package manager
 package-lock.json
 yarn.lock
