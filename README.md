@@ -47,6 +47,7 @@ markdownToHtml('<div class="custom">raw</div>\n\n**bold**', { allowHtml: true })
 - テーブル（`| ... | ... |` 形式。`:---`/`:---:`/`---:` によるセル揃えにも対応し、`mm-mkdn-text-left` 等のクラスを付与）
 - 引用・水平線
 - GitHub Alerts（`> [!NOTE]` / `[!TIP]` / `[!IMPORTANT]` / `[!WARNING]` / `[!CAUTION]`）— 種別ごとのクラス（`mm-mkdn-note` など）を持つ `<div>` に変換
+- Mermaid 図（```` ```mermaid ```` フェンスコードブロック）— `class="mermaid"` を持つ `<pre>` に変換（詳細は「Mermaid 図」参照）
 
 生成されるタグには `mm-mkdn-h1`、`mm-mkdn-p` のようにプレフィックス付きのクラスが付与される。
 
@@ -67,6 +68,7 @@ markdownToHtml('<div class="custom">raw</div>\n\n**bold**', { allowHtml: true })
 | `mm-mkdn-pre`                                                                               | `<pre>`              | フェンス付きコードブロックの外側                                   |
 | `mm-mkdn-code`                                                                              | `<code>`             | フェンス付きコードブロックの中身                                   |
 | `mm-mkdn-lang-{lang}`                                                                       | `<code>`             | コードブロックの言語（例: ```` ```ts ```` なら `mm-mkdn-lang-ts`。言語未指定時は付与されない） |
+| `mm-mkdn-mermaid` / `mermaid`                                                               | `<pre>`              | Mermaid 図（```` ```mermaid ```` コードブロック）。`mermaid` クラスは Mermaid.js の既定セレクタ用 |
 | `mm-mkdn-ul-{n}`                                                                            | `<ul>`               | 順序なしリスト。`n` はネストの階層番号（1 始まり）                 |
 | `mm-mkdn-ol-{n}`                                                                            | `<ol>`               | 順序付きリスト。`n` はネストの階層番号（1 始まり）                 |
 | `mm-mkdn-li`                                                                                | `<li>`               | リスト項目                                                          |
@@ -84,6 +86,29 @@ markdownToHtml('<div class="custom">raw</div>\n\n**bold**', { allowHtml: true })
 | `mm-mkdn-toc-item`                                                                          | `<li>`               | 目次の各項目                                                        |
 | `mm-mkdn-toc-level-{n}`                                                                     | `<li>`               | 対応する見出しレベル（`n` は 1〜6）                                |
 | `mm-mkdn-toc-link`                                                                          | `<a>`                | 目次内のリンク                                                      |
+
+### Mermaid 図
+
+```` ```mermaid ```` フェンスコードブロックは、Mermaid.js が既定のセレクタ（`.mermaid`）で検出できるよう `<pre class="mm-mkdn-mermaid mermaid">` に変換される（中身は他のコードブロックと同様に常に HTML エスケープされる）。
+
+```ts
+markdownToHtml('```mermaid\nflowchart LR\n  A --> B\n```');
+// => '<pre class="mm-mkdn-mermaid mermaid">flowchart LR\n  A --&gt; B</pre>'
+```
+
+このライブラリ自体は Mermaid 図を SVG として描画しない（依存関係ゼロの方針のため）。実際に図として表示するには、出力した HTML を読み込むページ側で [Mermaid.js](https://mermaid.js.org/) を読み込んで実行する必要がある。
+
+```html
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true });
+  // markdownToHtml() の出力を DOM に挿入した後に呼び出す
+  mermaid.run();
+</script>
+```
+
+> [!NOTE]
+> `mermaid.initialize({ startOnLoad: true })` はページ読み込み時に自動で `.mermaid` 要素を探して描画する。動的に HTML を挿入した場合は挿入後に `mermaid.run()` を明示的に呼び出すこと。
 
 ### allowHtml オプション
 

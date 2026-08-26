@@ -141,7 +141,12 @@ function appendHtmlBlock(lines: string[], start: number, out: string[]): number 
   return i;
 }
 
-/** フェンス付きコードブロックを処理し、次の行インデックスを返す。 */
+/**
+ * フェンス付きコードブロックを処理し、次の行インデックスを返す。
+ * 言語指定が `mermaid` の場合は、Mermaid.js が既定のセレクタ（`.mermaid`）で
+ * 検出できるよう `<pre class="mermaid">` として出力する（実際の図としての
+ * 描画は行わず、呼び出し側で Mermaid.js 等を読み込んで実行する想定）。
+ */
 function appendCodeBlock(lines: string[], start: number, prefix: string, out: string[]): number {
   const lang = lines[start].trim().slice(3).trim();
   let i = start + 1;
@@ -150,10 +155,13 @@ function appendCodeBlock(lines: string[], start: number, prefix: string, out: st
     code.push(lines[i]);
     i++;
   }
+  const escaped = escapeHtml(code.join('\n'));
+  if (lang === 'mermaid') {
+    out.push(`<pre class="${prefix}mermaid mermaid">${escaped}</pre>`);
+    return i < lines.length ? i + 1 : i;
+  }
   const langClass = lang ? ` ${prefix}lang-${lang}` : '';
-  out.push(
-    `<pre class="${prefix}pre"><code class="${prefix}code${langClass}">${escapeHtml(code.join('\n'))}</code></pre>`,
-  );
+  out.push(`<pre class="${prefix}pre"><code class="${prefix}code${langClass}">${escaped}</code></pre>`);
   return i < lines.length ? i + 1 : i;
 }
 

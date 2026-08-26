@@ -145,6 +145,19 @@ describe('markdownToHtml - ブロック', () => {
     expect(html).toContain('const a = 1;');
   });
 
+  it('mermaid のフェンス付きコードブロックを class="mermaid" の pre に変換する', () => {
+    const html = markdownToHtml('```mermaid\nflowchart LR\n  A --> B\n```');
+    expect(html).toBe(
+      '<pre class="mm-mkdn-mermaid mermaid">flowchart LR\n  A --&gt; B</pre>',
+    );
+  });
+
+  it('mermaid コードブロック内の HTML 特殊文字はエスケープされる', () => {
+    const html = markdownToHtml('```mermaid\n<script>alert(1)</script>\n```');
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;');
+  });
+
   it('引用ブロックを変換する', () => {
     expect(markdownToHtml('> quote')).toContain(
       '<blockquote class="mm-mkdn-blockquote">',
